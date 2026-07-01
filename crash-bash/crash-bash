@@ -131,11 +131,11 @@ _get_cache() {
 # $1: message string
 _msg_info() {
   local \
-    _msg=(
-      "$@"
-    ) \
-    _fmt_line=() \
+    _msg=() \
     _line
+  _msg=(
+    "$@"
+  )
   if [[ "${quiet}" == "n" ]]; then
     for _line \
       in "${_msg[@]}"; do
@@ -158,7 +158,8 @@ _msg_warning() {
   _printf \
     '[%s] WARNING: %s\n' \
     "${app_name}" \
-    "${_msg[*]}" >&2
+    "${_msg[*]}" \
+    >&2
 }
 
 # Show an ERROR message then exit with status
@@ -166,10 +167,12 @@ _msg_warning() {
 # $2: exit code number (with 0 does not exit)
 _msg_error() {
   local \
-    _msg=(
-      "${1}"
-    ) \
-    _error=${2}
+    _msg=() \
+    _error
+  _msg=(
+    "${1}"
+  )
+  _error="${2}"
   _printf \
     '[%s] ERROR: %s\n' \
     "${app_name}" \
