@@ -108,6 +108,10 @@ _get_lib() {
     "$(_get_usr)/lib"
 }
 
+_lib_get() {
+  _get_lib
+}
+
 _get_date_human() {
   TZ=UTC \
     printf \
@@ -118,6 +122,10 @@ _get_date_human() {
 _get_usr() {
   dirname \
     "$(_get_bin)"
+}
+
+_usr_get() {
+  _get_usr
 }
 
 _get_cache() {
@@ -458,7 +466,18 @@ _set_override() {
   local \
     _obj="${1}" \
     _var="${2}" \
-    _default="${3}"
+    _default="${3}" \
+    _msg=()
+  if [[ "${_obj}" == "" && \
+        "${_var}" == "" ]]; then
+    _msg=(
+      "Either one of the 'object' or the 'variable'"
+      "arguments must be non-empty."
+    )
+    _msg_error \
+      "${_msg[*]}" \
+      1
+  fi
   if [[ -v "override_${_obj}_${_var}" ]]; then
     _set \
       "${_obj}" \
@@ -474,6 +493,11 @@ _set_override() {
       "${_var}" \
       "${_default}"
   fi
+}
+
+_override_set() {
+  _set_override \
+    "$@"
 }
 
 # Re-assign an object variable pointing to
@@ -587,8 +611,7 @@ _printf() {
   )
   # shellcheck disable=SC2059
   _sho \
-    "$(printf \
-         "${_args[@]}")" \
+    "${_args[*]}" \
     "${_pygmentize_opts[@]}"
 }
 
