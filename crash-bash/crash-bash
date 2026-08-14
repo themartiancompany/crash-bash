@@ -176,17 +176,22 @@ _msg_warning() {
 _msg_error() {
   local \
     _msg=() \
-    _error
+    _error_code
   _msg=(
     "${1}"
   )
-  _error="${2}"
+  _error_code=1
+  if (( 1 < "$#" )); then
+    _error_code="${2}"
+  fi
   _printf \
     '[%s] ERROR: %s\n' \
     "${app_name}" \
-    "${_msg[*]}" >&2
-  if (( _error > 0 )); then
-    exit "${_error}"
+    "${_msg[*]}" \
+    >&2
+  if (( 0 < _error_code )); then
+    exit \
+      "${_error_code}"
   fi
 }
 
@@ -570,8 +575,21 @@ _usage() {
 # Colorized Display function
 _sho() {
   local \
-    _text="${1}" \
-    _pygmentize
+    _args_amount="${1}" \
+    _printf_args=() \
+    _arg \
+    _pygmentize \
+    _text
+  shift
+  for _arg in $(seq "${_args_amount}"); do
+    _printf_args+=(
+      "${1}"
+    )
+    shift
+  done
+  _pygmentize_opts=(
+    "$@"
+  )
   _pygmentize="$(
     command \
       -v \
@@ -579,21 +597,20 @@ _sho() {
       head \
         -n \
 	1)"
-  shift
-  _pygmentize_opts=(
-    "$@"
-  )
   if [[ "${color}" == "y" ]] && \
      [[ "${_pygmentize}" != "" ]]; then
+    _text="$(
+      printf \
+        "${_printf_args[@]}")"
     echo \
       "${_text}" | 
       "${_pygmentize}" \
         "${_pygmentize_opts[@]}"
     return
   fi
+  # echo "${_printf_args[*]}"
   printf \
-    "%s\n" \
-    "${_text}"
+    "${_printf_args[@]}"
 }
 
 # Colorized print
@@ -609,9 +626,11 @@ _printf() {
   _args=(
       "$@"
   )
+  _args_amount="${#_args[@]}"
   # shellcheck disable=SC2059
   _sho \
-    "${_args[*]}" \
+    "${_args_amount}" \
+    "${_args[@]}" \
     "${_pygmentize_opts[@]}"
 }
 
