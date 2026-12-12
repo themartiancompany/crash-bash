@@ -103,11 +103,27 @@ _crash_bash_words_params_get() {
 }
 
 _crash_bash_getopts_case() {
+  local \
+    _help_display
   case \
     "${arg}" in
     -)
       case \
         "${OPTARG}" in
+        color)
+          override_color="y";;
+        color=*)
+          override_color="${OPTARG#color=}"
+          if [[ "${override_color}" != "y" && \
+                "${override_color}" != "n" ]]; then
+            _msg=(
+              "Option 'color' can only"
+              "be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi ;;
         verbose)
           override_quiet="y";;
         verbose=*)
@@ -118,7 +134,7 @@ _crash_bash_getopts_case() {
             override_quiet="n"
           else
             _msg=(
-              "'verbose' option can only"
+              "Option 'verbose' can only"
               "be 'y' or 'n'."
             )
             _msg_error \
@@ -129,6 +145,23 @@ _crash_bash_getopts_case() {
           _set_overrides
           _usage \
             0 ;;
+        help=*)
+          _help_display="${OPTARG#help=}"
+          if [[ "${_help_display}" != "n" && \
+                "${_help_display}" != "y" ]]; then
+            _msg=(
+              "Option 'help' can only"
+              "be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi
+          if [[ "${_help_display}" == "y" ]]; then
+            _set_overrides
+            _usage \
+              0 ;;
+          fi;;
       esac ;;
     c)
       override_color="y" ;;
