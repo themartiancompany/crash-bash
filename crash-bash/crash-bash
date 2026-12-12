@@ -80,6 +80,65 @@ _globals() {
   # from the script's file name
   app_name="${0##*/}"
   app_opts=()
+  color_type="static"
+  color_app="\e[1;33m"
+  color_info=""
+}
+
+_crash_bash_getopts_params_get() {
+  echo \
+    "c-:vh?"
+}
+
+_crash_bash_words_params_get() {
+  local \
+    _words=()
+  _words=(
+    "color"
+    "help"
+    "verbose"
+  )
+  echo \
+    "${_words[@]}"
+}
+
+_crash_bash_getopts_case() {
+  case \
+    "${arg}" in
+    -)
+      case \
+        "${OPTARG}" in
+        verbose)
+          override_quiet="y";;
+        verbose=*)
+          verbose="${OPTARG#verbose=}"
+          if [[ "${verbose}" == "n" ]]; then
+            override_quiet="y"
+          elif [[ "${verbose}" == "y" ]]; then
+            override_quiet="n"
+          else
+            _msg=(
+              "'verbose' option can only"
+              "be 'y' or 'n'."
+            )
+            _msg_error \
+              "${_msg[*]}" \
+              1
+          fi ;;
+        help)
+          _set_overrides
+          _usage \
+            0 ;;
+      esac ;;
+    c)
+      override_color="y" ;;
+    v)
+      override_quiet="n" ;;
+    h|?)
+      _set_overrides
+      _usage \
+        0 ;;
+  esac
 }
 
 _get_ext() {
@@ -140,17 +199,22 @@ _get_cache() {
 _msg_info() {
   local \
     _msg=() \
-    _line
+    _line \
+    _template
   _msg=(
     "$@"
   )
   if [[ "${quiet}" == "n" ]]; then
     for _line \
       in "${_msg[@]}"; do
-      _printf \
-        '[%s] INFO: %s\n' \
-        "${app_name}" \
-        "${_line}"
+      if [[ "${color_type}" == "static" ]]; then
+        _template=""
+      else
+        _printf \
+          '[%s] INFO: %s\n' \
+          "${app_name}" \
+          "${_line}"
+      fi
     done
   fi
 }
@@ -653,28 +717,64 @@ _config_user_init() {
   local \
     _app="${1}" \
     _cfg_dir \
-    _share
+    _share \
+    _msg=()
   _share="$(
     _get_usr)/share"
   _cfg_dir="${HOME}/.config/${_app}"
   if [ ! -d "${_cfg_dir}" ]; then
-    _msg_info \
+    _msg=(
       "Creating '${_cfg_dir}'."
+    )
+    _msg_info \
+      "${_msg[*]}"
     mkdir \
       -p \
       "${_cfg_dir}"
     chmod \
       700 \
       "${_cfg_dir}"
-    if [ -d "${_share}/${_app}/configs" ]; then
-      _msg_info \
+    if [[ -d "${_share}/${_app}/configs" ]]; then
+      _msg=(
         "Copying system config files..."
+      )
+      _msg_info \
+        "${_msg[*]}"
       cp \
         -r \
         "${_share}/${_app}/configs/"* \
         "${_cfg_dir}/"
     fi
   fi
+}
+
+_cache_user_init() {
+  local \
+    _app="${1}" \
+    _cache
+  _cache="${HOME}/.cache/${_app}"
+  mkdir \
+    -p \
+    "${_cache}"
+  chmod \
+    700 \
+    "${_cache}"
+}
+
+_app_user_init() {
+  local \
+    _app="${1}" \
+    _msg=()
+  _msg=(
+    "Setting up '${_app}'"
+    "user application directories."
+  )
+  _msg_info \
+    "${_msg[*]}"
+  _config_user_init \
+    "${_app}"
+  _cache_user_init \
+    "${_app}"
 }
 
 _options_load() {
