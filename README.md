@@ -66,6 +66,21 @@ is hosted on
   https://github.com/themartiancompany/libcrash-bash-ur).
 Be aware it could go offline any time.
 
+## Documentation
+
+The documentation source is available in the
+[`docs`](
+  https://github.com/themartiancompany/crash-bash-docs)
+submodule directory.
+
+It is installed together with the program
+and can be browsely natively in your computer.
+
+The documentation is available in HTML format on
+the submodule's repository's
+[Github pages](
+  https://themartiancompany.github.io/crash-bash-docs).
+
 ## License
 
 Crash Bash is released by Pellegrino Prevete
