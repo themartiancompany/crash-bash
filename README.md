@@ -81,6 +81,8 @@ the submodule's repository's
 [Github pages](
   https://themartiancompany.github.io/crash-bash-docs).
 
+Code examples are in the `examples` directory.
+
 ## License
 
 Crash Bash is released by Pellegrino Prevete
