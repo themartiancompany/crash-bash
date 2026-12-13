@@ -32,6 +32,19 @@ This library is being used by most of
 Human Instrumentality Project (HIP)
 programs.
 
+A port of this libraries function,
+together with many `coreutils` function
+implementations is included in the
+[Crash Javascript](
+  https://github.com/themartiancompany/crash-js)
+library.
+
+Many programs using the Crash Bash
+library also use the Crash Javascript
+library because programs written with them
+are written same way so it's very easy
+to port them.
+
 ## Installation
 
 The library in this source repo
