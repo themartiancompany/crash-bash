@@ -237,6 +237,7 @@ _spawn() {
 _spawn_async() {
   _cmd=(
     "$@"
+  )
   "${_cmd[@]}" &
 }
 
@@ -260,14 +261,14 @@ _range() {
     _arg2="${2}"
   fi
   if [[ "${_arg2}" != "" ]]; then
-    if (( "${_upper}" )); then
-    fi
     _lower="${_arg1}"
     _upper="${_arg2}"
   else
     _lower=0
     _upper="${_arg1}"
   fi
+  # TODO
+  #   check they are numbers.
   seq \
     "${_lower}" \
     $(( _upper - 1 ))
