@@ -160,7 +160,7 @@ _crash_bash_getopts_case() {
           if [[ "${_help_display}" == "y" ]]; then
             _set_overrides
             _usage \
-              0 ;;
+              0
           fi;;
       esac ;;
     c)
@@ -198,6 +198,97 @@ _get_bin() {
 _get_lib() {
   echo \
     "$(_get_usr)/lib"
+}
+
+_os_tmpdir() {
+  dirname \
+    "$(mktemp \
+         -u \
+         -d)"
+}
+
+_require() {
+  local \
+    _package_name \
+    _package_main \
+    _msg=()
+  if (( $# < 1 )); then
+    _msg=(
+      "No input package name given."
+    )
+    _msg_error \
+      "${_msg[*]}" \
+      1
+  fi
+  _package_name="${1}"
+  source \
+    "$(_get_lib)/${_package_name}/package.sh"
+  source \
+    "${_package_main}"
+}
+
+_spawn() {
+  _cmd=(
+    "$@"
+  )
+  "${_cmd[@]}"
+}
+
+_spawn_async() {
+  _cmd=(
+    "$@"
+  "${_cmd[@]}" &
+}
+
+_range() {
+  local \
+    _arg1 \
+    _arg2 \
+    _msg=()
+  if (( $# < 1 )); then
+    _msg=(
+      "The 'range' function"
+      "takes at least one argument."
+    )
+    _msg_error \
+      "${_msg[*]}" \
+      1
+  fi
+  _arg1="${1}"
+  _arg2=""
+  if (( 1 < $# )); then
+    _arg2="${2}"
+  fi
+  if [[ "${_arg2}" != "" ]]; then
+    if (( "${_upper}" )); then
+    fi
+    _lower="${_arg1}"
+    _upper="${_arg2}"
+  else
+    _lower=0
+    _upper="${_arg1}"
+  fi
+  seq \
+    "${_lower}" \
+    $(( _upper - 1 ))
+}
+
+_global_get() {
+  local \
+    _var \
+    _ref
+  _var=""
+  if (( 0 < $# )); then
+    _var="${1}"
+  fi
+  if [[ "${_var}" == "" ]]; then
+    env
+  else
+    _ref="${_var}[@]"
+    printf \
+      "%s\n" \
+      "${!_ref}"
+  fi
 }
 
 _lib_get() {
@@ -781,6 +872,44 @@ _config_user_init() {
   fi
 }
 
+_dir_exists() {
+  _local \
+    _dir="${1}" \
+    _output
+  if [[ -d "${_dir}" ]]; then
+    _output="y"
+  else
+    _output="n"
+  fi
+  printf \
+    "${_output}"
+}
+
+_file_append() {
+  local \
+    _path="${1}"
+    _content="${2}" \
+  printf \
+    "${_content}" >> \
+    "${_path}"
+}
+
+_file_read() {
+  local \
+    _path="${1}"
+  cat \
+    "${_path}"
+}
+
+_file_write() {
+  local \
+    _path="${1}" \
+    _content="${2}"
+  printf \
+    "${_content}" > \
+    "${_path}"
+}
+
 _cache_user_init() {
   local \
     _app="${1}" \
@@ -792,6 +921,19 @@ _cache_user_init() {
   chmod \
     700 \
     "${_cache}"
+}
+
+_data_user_init() {
+  local \
+    _app="${1}" \
+    _data_dir
+  _data_dir="${HOME}/.local/share/${_app}"
+  mkdir \
+    -p \
+    "${_data_dir}"
+  chmod \
+    700 \
+    "${_data_dir}"
 }
 
 _app_user_init() {
@@ -808,6 +950,8 @@ _app_user_init() {
     "${_app}"
   _cache_user_init \
     "${_app}"
+  _data_user_init \
+    "${app}"
 }
 
 _options_load() {
