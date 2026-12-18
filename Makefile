@@ -173,7 +173,6 @@ html:
 	cp \
 	  -r \
 	  "COPYING" \
-	  "README.md" \
 	  $(DOC_FILES) \
 	  *".html" \
 	  *".tags" \
@@ -229,7 +228,7 @@ build-html-md-pandoc:
 	    -H \
 	      "$${PWD}/$${_file%.md}.tags.html" \
 	    -H \
-	      "dark-mode.html" \
+	      "dark-mode.css" \
 	    -V \
 	      title:"" \
 	    -o \
@@ -256,7 +255,7 @@ build-html-rst-pandoc:
 	    -H \
 	      "$${PWD}/$${_file%.rst}.tags.html" \
 	    -H \
-	      "dark-mode.html" \
+	      "dark-mode.css" \
 	    -o \
 	      "$${PWD}/$${_file%.rst}.html"; \
 	done
