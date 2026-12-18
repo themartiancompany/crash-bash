@@ -24,6 +24,7 @@
 #    along with this program.
 #    If not, see <https://www.gnu.org/licenses/>.
 
+SHELL = bash
 PREFIX ?= /usr/local
 _PROJECT=crash-bash
 DOC_DIR=$(DESTDIR)$(PREFIX)/share/doc/lib$(_PROJECT)
@@ -107,10 +108,17 @@ install-examples:
 
 install-man:
 
-	$(_INSTALL_DIR) \
-	  "$(MAN_DIR)/man1"
-	rst2man \
-	  "man/$(_PROJECT).1.rst" \
-	  "$(MAN_DIR)/man1/lib$(_PROJECT).1"
+	_rst2man="$( \
+	  command \
+	    -v \
+	    "rst2man" || \
+	  true)"; \
+	if [[ "${_rst2man}" != "" ]]; then \
+	  $(_INSTALL_DIR) \
+	    "$(MAN_DIR)/man1"; \
+	  rst2man \
+	    "man/$(_PROJECT).1.rst" \
+	    "$(MAN_DIR)/man1/lib$(_PROJECT).1"; \
+	fi
 
 .PHONY: $(_CHECK_TARGETS_ALL) $(_INSTALL_TARGETS_ALL)
