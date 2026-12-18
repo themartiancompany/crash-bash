@@ -161,7 +161,7 @@ html:
 	sed \
 	  "s/insert.version.here/$(_VERSION)/g" \
 	  "variables.rst" > \
-	  "build/variables.rst"; \
+	  "$(BUILD_HTML_DIR)/variables.rst"; \
 	_HTTP_URL="$(_HTTP_URL)"; \
 	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "true" ]]; then \
 	  _MAN_URL="$(_GHPAGES_HTTP_URL)"; \
@@ -169,7 +169,7 @@ html:
 	sed \
 	  "s|insert.domain.here|$${_HTTP_URL}|g" \
 	  -i \
-	  "build/variables.rst"; \
+	  "$(BUILD_HTML_DIR)/variables.rst"; \
 	cp \
 	  -r \
 	  "COPYING" \
@@ -185,20 +185,20 @@ html:
 	  sed \
 	    "s|insert.domain.here|$${_HTTP_URL}|g" \
 	    -i \
-	    "build/$${_file}"; \
+	    "$(BUILD_HTML_DIR)/$${_file}"; \
 	done; \
 	make \
 	  build-html-md-$(HTML_GENERATOR); \
 	make \
 	  build-html-rst-$(HTML_GENERATOR); \
 	cp \
-	  "build/README.html" \
-	  "build/index.html"; \
+	  "$(BUILD_HTML_DIR)/README.html" \
+	  "$(BUILD_HTML_DIR)/index.html"; \
 	rm \
 	  -vf \
-	  "$${PWD}/build/dark-mode.html" \
-	  "$${PWD}/build/"*.md \
-	  "$${PWD}/build/"*.rst;
+	  "$${PWD}/$(BUILD_HTML_DIR)/dark-mode.html" \
+	  "$${PWD}/$(BUILD_HTML_DIR)/"*.md \
+	  "$${PWD}/$(BUILD_HTML_DIR)/"*.rst;
 
 build-html-md-pandoc:
 
@@ -355,7 +355,7 @@ publish-gh-pages:
 	make \
 	  "gh-pages"; \
 	cd \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	git \
 	  push \
 	    "origin-$(_GITHUB_NS)" \
