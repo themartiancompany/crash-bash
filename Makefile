@@ -60,12 +60,12 @@ MD_FILES=\
 _INSTALL_FILE=\
   install \
     -vDm644
-_INSTALL_DIR=\
-  install \
-    -vdm755
 _INSTALL_EXE=\
   install \
     -vDm755
+_INSTALL_DIR=\
+  install \
+    -vdm755
 _MAKE_EXE=\
   chmod \
     755
@@ -74,6 +74,7 @@ _MAKE_LINK=\
     -sv
 
 _BUILD_TARGETS:=\
+  gh-pages \
   html \
   man
 _BUILD_TARGETS_ALL:=\
@@ -134,6 +135,15 @@ prepare-all:
 	  init \
 	  --recursive
 
+prepare-docs:
+
+	git \
+	  submodule \
+	    update \
+	      --init \
+	      "docs" || \
+	true
+
 prepare-man:
 
 	git \
@@ -141,15 +151,6 @@ prepare-man:
 	    update \
 	    --init \
 	      "man" || \
-	true
-
-prepare-docs:
-
-	git \
-	  submodule \
-	    update \
-	    --init \
-	      "docs" || \
 	true
 
 html:

@@ -36,7 +36,7 @@ A port of this libraries function,
 together with many `coreutils` function
 implementations is included in the
 [Crash Javascript](
-  https://github.com/themartiancompany/crash-js)
+  https://crash-js.humaninstrumentalityproject.org)
 library.
 
 Many programs using the Crash Bash
@@ -106,6 +106,7 @@ submodule Github mirror from The Martian Company at
   https://github.com/themartiancompany/crash-bash-docs).
 
 Code examples are in the `examples` directory.
+
 
 #### Manuals
 
