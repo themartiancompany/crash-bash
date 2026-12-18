@@ -79,22 +79,47 @@ is hosted on
   https://github.com/themartiancompany/libcrash-bash-ur).
 Be aware it could go offline any time.
 
-## Documentation
+### Documentation
 
-The documentation source is available in the
-[`docs`](
-  https://github.com/themartiancompany/crash-bash-docs)
-submodule directory.
+Crash Bash library documentation in HTML format
+can be consulted in HTTP on
+[`crash-bash.docs.humaninstrumentalityproject.org`](
+  https://crash-bash.docs.humaninstrumentalityproject.org).
 
-It is installed together with the program
-and can be browsely natively in your computer.
-
-The documentation is available in HTML format on
-the submodule's repository's
+A mirror of the documentation is published on
+the
 [Github pages](
-  https://themartiancompany.github.io/crash-bash-docs).
+  https://themartiancompany.github.io/crash-bash-docs)
+of the `docs` documentation source code
+submodule Github mirror from The Martian Company at
+[`crash-bash-docs`](
+  https://github.com/themartiancompany/crash-bash-docs).
 
 Code examples are in the `examples` directory.
+
+#### Manuals
+
+Manual entries for the library
+can be consulted using the `man` utility and are
+automatically installed with the program.
+
+```bash
+man \
+  libcrash-bash
+```
+
+The library manuals can be browsed in HTML format on
+[`crash-bash.man.humaninstrumentalityproject.org`](
+  https://crash-bash.man.humaninstrumentalityproject.org).
+
+A mirror is available on the
+[Github Pages](
+  https://themartiancompany.github.io/crash-bash-man). 
+of the `man` documentation source code
+submodule Github mirror from The Martian Company at
+[`crash-bash-man`](
+  https://github.com/themartiancompany/crash-bash-man).
+
 
 ## License
 
