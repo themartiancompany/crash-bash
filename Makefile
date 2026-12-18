@@ -173,6 +173,7 @@ html:
 	cp \
 	  -r \
 	  "COPYING" \
+	  "README.md" \
 	  $(DOC_FILES) \
 	  *".html" \
 	  *".tags" \
@@ -262,8 +263,6 @@ build-html-rst-pandoc:
 
 gh-pages:
 
-	make \
-	  html
 	git \
 	  clone \
 	    "https://github.com/$(_GITHUB_NS)/$(_PROJECT)" \
@@ -277,6 +276,8 @@ gh-pages:
 	    --initial-branch \
 	      "gh-pages" || \
 	true; \
+	make \
+	  html
 	git \
 	  -C \
 	    "$(BUILD_HTML_DIR)" \
