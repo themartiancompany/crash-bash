@@ -77,7 +77,7 @@ prepare:
 
 	git \
 	  submodule \
-	  --init \
+	  init \
 	  --recursive
 
 shellcheck:
