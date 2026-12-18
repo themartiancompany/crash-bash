@@ -40,6 +40,8 @@ DOC_DIR=$(DESTDIR)$(PREFIX)/share/doc/lib$(_PROJECT)
 DATA_DIR=$(DESTDIR)$(PREFIX)/share/lib$(_PROJECT)
 LIB_DIR=$(DESTDIR)$(PREFIX)/lib/lib$(_PROJECT)
 MAN_DIR?=$(DESTDIR)$(PREFIX)/share/man
+BUILD_DIR=build
+BUILD_HTML_DIR=build-html
 
 SCRIPT_FILES=\
   $(wildcard \
@@ -81,6 +83,8 @@ _CHECK_TARGETS=\
 _CHECK_TARGETS_ALL=\
   check \
   $(_CHECK_TARGETS)
+_CLEAN_TARGETS_ALL:=\
+  clean
 _INSTALL_TARGETS=\
   install-$(_PROJECT) \
   install-doc \
@@ -96,7 +100,10 @@ _PREPARE_TARGETS:=\
 _PREPARE_TARGETS_ALL:=\
   prepare \
   $(_PREPARE_TARGETS)
-_UNINSTALL_TARGETS=\
+_PUBLISH_TARGETS:=\
+  gh-pages \
+  publish-gh-pages
+_UNINSTALL_TARGETS:=\
   uninstall-man
 _UNINSTALL_TARGETS_ALL:=\
   $(_UNINSTALL_TARGETS) \
@@ -106,9 +113,16 @@ _PHONY_TARGETS:=\
   $(_CHECK_TARGETS_ALL) \
   $(_INSTALL_TARGETS_ALL) \
   $(_PREPARE_TARGET_ALL) \
+  $(_PUBLISH_TARGET_ALL) \
   $(_UNINSTALL_TARGETS_ALL)
 
 all: $(_BUILD_TARGETS)
+
+clean:
+
+	rm \
+	  -rf \
+	  "$(BUILD_HTML_DIR)"
 
 check: $(_CHECK_TARGETS)
 
@@ -143,7 +157,7 @@ html:
 	  prepare-man
 	mkdir \
 	  -p \
-	  "build"
+	  "$(BUILD_HTML_DIR)"
 	sed \
 	  "s/insert.version.here/$(_VERSION)/g" \
 	  "variables.rst" > \
@@ -163,10 +177,10 @@ html:
 	  $(RST_FILES) \
 	  *".html" \
 	  *".tags" \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	cp \
 	  "$${PWD}/man/dark-mode.css" \
-	  "build/dark-mode.html"; \
+	  "$(BUILD_HTML_DIR)/dark-mode.html"; \
 	for _file in *"tags.html"; do \
 	  sed \
 	    "s|insert.domain.here|$${_HTTP_URL}|g" \
@@ -189,7 +203,7 @@ html:
 build-html-md-pandoc:
 
 	cd \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	for _file in $(MD_FILES); do \
 	  _msg=( \
 	    "Processing $${_file}" \
@@ -225,7 +239,7 @@ build-html-md-pandoc:
 build-html-rst-pandoc:
 
 	cd \
-	  "build"; \
+	  "$(BUILD_HTML_DIR)"; \
 	for _file in $(DOCS_RST_FILES); do \
 	  _msg=( \
 	    "Processing $${_file}" \
@@ -256,17 +270,17 @@ gh-pages:
 	    "https://github.com/$(_GITHUB_NS)/$(_PROJECT)" \
 	    --branch \
 	      "gh-pages" \
-	    "build" || \
+	    "$(BUILD_HMTL_DIR)" || \
 	true; \
 	git \
 	  init \
-	    "build" \
+	    "$(BUILD_HTML_DIR)" \
 	    --initial-branch \
 	      "gh-pages" || \
 	true; \
 	git \
 	  -C \
-	    "build" \
+	    "$(BUILD_HTML_DIR)" \
 	  remote \
 	    add \
 	      "origin-$(_GITHUB_NS)" \
@@ -274,13 +288,13 @@ gh-pages:
 	true; \
 	git \
 	  -C \
-	    "build" \
+	    "$(BUILD_HTML_DIR)" \
 	  pull \
 	    "origin-$(_GITHUB_NS)" \
 	      "gh-pages" || \
 	true; \
 	cd \
-	  build; \
+	  "$(BUILD_HTML_DIR)"; \
 	git \
 	  add \
 	    "COPYING" \
@@ -333,6 +347,20 @@ install-man:
 	  "man"; \
 	make \
 	  "install-man"
+
+publish: publish-gh-pages
+
+publish-gh-pages:
+
+	make \
+	  "gh-pages"; \
+	cd \
+	  "build"; \
+	git \
+	  push \
+	    "origin-$(_GITHUB_NS)" \
+	    "gh-pages" \
+	    --force
 
 uninstall: uninstall-man
 
