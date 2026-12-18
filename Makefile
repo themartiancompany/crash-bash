@@ -73,6 +73,13 @@ all:
 
 check: $(_CHECK_TARGETS)
 
+prepare:
+
+	git \
+	  submodule \
+	  --init \
+	  --recursive
+
 shellcheck:
 
 	shellcheck \
@@ -108,17 +115,11 @@ install-examples:
 
 install-man:
 
-	_rst2man="$( \
-	  command \
-	    -v \
-	    "rst2man" || \
-	  true)"; \
-	if [[ "${_rst2man}" != "" ]]; then \
-	  $(_INSTALL_DIR) \
-	    "$(MAN_DIR)/man1"; \
-	  rst2man \
-	    "man/$(_PROJECT).1.rst" \
-	    "$(MAN_DIR)/man1/lib$(_PROJECT).1"; \
-	fi
+	make \
+	  prepare
+	cd \
+	  "man"; \
+	make \
+	  "install-man"
 
 .PHONY: $(_CHECK_TARGETS_ALL) $(_INSTALL_TARGETS_ALL)
