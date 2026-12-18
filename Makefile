@@ -197,7 +197,7 @@ html:
 	  "$(BUILD_HTML_DIR)/index.html"; \
 	rm \
 	  -vf \
-	  "$${PWD}/$(BUILD_HTML_DIR)/dark-mode.css" \
+	  "$${PWD}/$(BUILD_HTML_DIR)/dark-mode.html" \
 	  "$${PWD}/$(BUILD_HTML_DIR)/"*.md \
 	  "$${PWD}/$(BUILD_HTML_DIR)/"*.rst;
 
@@ -230,7 +230,7 @@ build-html-md-pandoc:
 	    -H \
 	      "$${PWD}/$${_file%.md}.tags.html" \
 	    -H \
-	      "dark-mode.css" \
+	      "$${PWD}/dark-mode.html" \
 	    -V \
 	      title:"" \
 	    -o \
@@ -257,7 +257,7 @@ build-html-rst-pandoc:
 	    -H \
 	      "$${PWD}/$${_file%.rst}.tags.html" \
 	    -H \
-	      "dark-mode.css" \
+	      "$${PWD}/dark-mode.html" \
 	    -o \
 	      "$${PWD}/$${_file%.rst}.html"; \
 	done
