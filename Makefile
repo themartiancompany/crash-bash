@@ -196,7 +196,7 @@ html:
 	  "$(BUILD_HTML_DIR)/index.html"; \
 	rm \
 	  -vf \
-	  "$${PWD}/$(BUILD_HTML_DIR)/dark-mode.html" \
+	  "$${PWD}/$(BUILD_HTML_DIR)/dark-mode.css" \
 	  "$${PWD}/$(BUILD_HTML_DIR)/"*.md \
 	  "$${PWD}/$(BUILD_HTML_DIR)/"*.rst;
 
