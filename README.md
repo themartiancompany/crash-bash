@@ -58,7 +58,7 @@ make \
 The library is officially published on the
 the uncensorable
 [Ur](
-  https://github.com/themartiancompany/ur)
+  https://ur.humaninstrumentalityproject.org)
 user repository and application store as
 `libcrash-bash`.
 The source code is published on the
@@ -73,11 +73,21 @@ ur \
   libcrash-bash
 ```
 
-A censorable HTTP Github mirror of the recipe published there
+A censorable HTTP Github mirror of the universal recipe
 is hosted on
 [libcrash-bash-ur](
   https://github.com/themartiancompany/libcrash-bash-ur).
 Be aware it could go offline any time.
+
+A mirror of the library source code is on
+The Martian Company's Github mirror repository
+at
+[`themartiancompany/crash-bash`](
+  https://github.com/themartiancompany/crash-bash).
+
+A mirror of this page is on the mirror's
+[Github Pages](
+  https://themartiancompany.github.io/crash-bash).
 
 ### Documentation
 
@@ -124,4 +134,9 @@ submodule Github mirror from The Martian Company at
 ## License
 
 Crash Bash is released by Pellegrino Prevete
-under the terms of the GNU Affero General Public License version 3.
+under the terms of the
+[GNU Affero General Public License version 3](
+  COPYING).
+
+- [Library authors](
+    AUTHORS.rst).

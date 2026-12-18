@@ -27,9 +27,9 @@
    If not, see <https://www.gnu.org/licenses/>.
 
 
-====================================================================================================================================
+===================================================================================
 Crash Bash authors
-====================================================================================================================================
+===================================================================================
 
 * Pellegrino Prevete
 
@@ -43,5 +43,7 @@ Crash Bash authors
   * e-mail: `truocolo@aol.com <mailto:truocolo@aol.com>`_
 
 
-The Crash Bash library is released under the terms of the
+`Library homepage <https://crash-bash.humaninstrumentalityproject.org>`_
+
+Crash Bash is released under the terms of the
 GNU Affero General Public License version 3.

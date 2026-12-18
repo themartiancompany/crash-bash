@@ -25,6 +25,15 @@
 #    If not, see <https://www.gnu.org/licenses/>.
 
 SHELL = bash
+_VERSION ?= 0.0.0.0.1.1.1
+_PROJECT=dogeos
+_GHPAGES_CUSTOM_DOMAIN ?= true
+_DOMAIN_ROOT ?= humaninstrumentalityproject.org
+_DOMAIN ?= $(_PROJECT).$(_DOMAIN_ROOT)
+_GITHUB_NS ?= themartiancompany
+_GHPAGES_HTTP_URL ?= https://$(_GITHUB_NS).github.io/$(_PROJECT)
+_HTTP_URL ?= https://$(_DOMAIN)
+HTML_GENERATOR ?= pandoc
 PREFIX ?= /usr/local
 _PROJECT=crash-bash
 DOC_DIR=$(DESTDIR)$(PREFIX)/share/doc/lib$(_PROJECT)
@@ -48,13 +57,25 @@ DOC_FILES=\
 _INSTALL_FILE=\
   install \
     -vDm644
-_INSTALL_EXE=\
-  install \
-    -vDm755
 _INSTALL_DIR=\
   install \
     -vdm755
+_INSTALL_EXE=\
+  install \
+    -vDm755
+_MAKE_EXE=\
+  chmod \
+    755
+_MAKE_LINK=\
+  ln \
+    -sv
 
+_BUILD_TARGETS:=\
+  html \
+  man
+_BUILD_TARGETS_ALL:=\
+  all \
+  $(_BUILD_TARGETS)
 _CHECK_TARGETS=\
   shellcheck
 _CHECK_TARGETS_ALL=\
@@ -68,17 +89,208 @@ _INSTALL_TARGETS=\
 _INSTALL_TARGETS_ALL=\
   install \
   $(_INSTALL_TARGETS)
+_PREPARE_TARGETS:=\
+  prepare-all \
+  prepare-docs \
+  prepare-man
+_PREPARE_TARGETS_ALL:=\
+  prepare \
+  $(_PREPARE_TARGETS)
+_UNINSTALL_TARGETS=\
+  uninstall-man
+_UNINSTALL_TARGETS_ALL:=\
+  $(_UNINSTALL_TARGETS) \
+  uninstall
+_PHONY_TARGETS:=\
+  $(_BUILD_TARGETS_ALL) \
+  $(_CHECK_TARGETS_ALL) \
+  $(_INSTALL_TARGETS_ALL) \
+  $(_PREPARE_TARGET_ALL) \
+  $(_UNINSTALL_TARGETS_ALL)
 
-all:
+all: $(_BUILD_TARGETS)
 
 check: $(_CHECK_TARGETS)
 
-prepare:
+prepare-all:
 
 	git \
 	  submodule \
 	  init \
 	  --recursive
+
+prepare-man:
+
+	git \
+	  submodule \
+	    update \
+	    --init \
+	      "man" || \
+	true
+
+prepare-docs:
+
+	git \
+	  submodule \
+	    update \
+	    --init \
+	      "docs" || \
+	true
+
+html:
+
+	make \
+	  prepare-man
+	mkdir \
+	  -p \
+	  "build"
+	sed \
+	  "s/insert.version.here/$(_VERSION)/g" \
+	  "variables.rst" > \
+	  "build/variables.rst"; \
+	_HTTP_URL="$(_HTTP_URL)"; \
+	if [[ "$(_GHPAGES_CUSTOM_DOMAIN)" == "true" ]]; then \
+	  _MAN_URL="$(_GHPAGES_HTTP_URL)"; \
+	fi; \
+	sed \
+	  "s|insert.domain.here|$${_HTTP_URL}|g" \
+	  -i \
+	  "build/variables.rst"; \
+	cp \
+	  -r \
+	  "COPYING" \
+	  $(MD_FILES) \
+	  $(RST_FILES) \
+	  *".html" \
+	  *".tags" \
+	  "build"; \
+	cp \
+	  "$${PWD}/man/dark-mode.css" \
+	  "build/dark-mode.html"; \
+	for _file in *"tags.html"; do \
+	  sed \
+	    "s|insert.domain.here|$${_HTTP_URL}|g" \
+	    -i \
+	    "build/$${_file}"; \
+	done; \
+	make \
+	  build-html-md-$(HTML_GENERATOR); \
+	make \
+	  build-html-rst-$(HTML_GENERATOR); \
+	cp \
+	  "build/README.html" \
+	  "build/index.html"; \
+	rm \
+	  -vf \
+	  "$${PWD}/build/dark-mode.html" \
+	  "$${PWD}/build/"*.md \
+	  "$${PWD}/build/"*.rst;
+
+build-html-md-pandoc:
+
+	cd \
+	  "build"; \
+	for _file in $(MD_FILES); do \
+	  _msg=( \
+	    "Processing $${_file}" \
+	  ); \
+	  echo \
+	    "$${_msg[*]}"; \
+	  sed \
+	    "s/.md)/.html)/g" \
+	    -i \
+	    "$${PWD}/$${_file}"; \
+	  sed \
+	    "s/.rst)/.html)/g" \
+	    -i \
+	    "$${PWD}/$${_file}"; \
+	  cat \
+	    "$${PWD}/$${_file%.md}.tags" \
+	    "$${PWD}/$${_file}" > \
+	    "$${PWD}/$${_file%.md}.web.md"; \
+	  pandoc \
+	    --verbose \
+	    -s \
+	      "$${PWD}/$${_file%.md}.web.md" \
+	    -H \
+	      "$${PWD}/$${_file%.md}.tags.html" \
+	    -H \
+	      "dark-mode.html" \
+	    -V \
+	      title:"" \
+	    -o \
+	      "$${PWD}/$${_file%.md}.html"; \
+	done
+
+build-html-rst-pandoc:
+
+	cd \
+	  "build"; \
+	for _file in $(DOCS_RST_FILES); do \
+	  _msg=( \
+	    "Processing $${_file}" \
+	  ); \
+	  echo \
+	    "$${_msg[*]}"; \
+	  rst2html \
+	    "$${PWD}/$${_file}" \
+	    "$${PWD}/$${_file%.rst}.html"; \
+	  pandoc \
+	    --verbose \
+	    -s \
+	      "$${PWD}/$${_file}" \
+	    -H \
+	      "$${PWD}/$${_file%.rst}.tags.html" \
+	    -H \
+	      "dark-mode.html" \
+	    -o \
+	      "$${PWD}/$${_file%.rst}.html"; \
+	done
+
+gh-pages:
+
+	make \
+	  html
+	git \
+	  clone \
+	    "https://github.com/$(_GITHUB_NS)/$(_PROJECT)" \
+	    --branch \
+	      "gh-pages" \
+	    "build" || \
+	true; \
+	git \
+	  init \
+	    "build" \
+	    --initial-branch \
+	      "gh-pages" || \
+	true; \
+	git \
+	  -C \
+	    "build" \
+	  remote \
+	    add \
+	      "origin-$(_GITHUB_NS)" \
+	      "github:$(_GITHUB_NS)/$(_PROJECT)" || \
+	true; \
+	git \
+	  -C \
+	    "build" \
+	  pull \
+	    "origin-$(_GITHUB_NS)" \
+	      "gh-pages" || \
+	true; \
+	cd \
+	  build; \
+	git \
+	  add \
+	    "COPYING" \
+	    *".html"; \
+	git \
+ 	  commit \
+	    -a \
+	    -S \
+	    -m \
+	    "Build HTML pages."
 
 shellcheck:
 
@@ -122,4 +334,15 @@ install-man:
 	make \
 	  "install-man"
 
-.PHONY: $(_CHECK_TARGETS_ALL) $(_INSTALL_TARGETS_ALL)
+uninstall: uninstall-man
+
+uninstall-man:
+
+	make \
+	  prepare
+	cd \
+	  "man"; \
+	make \
+	  uninstall-man
+
+.PHONY: $(_PHONY_TARGETS)
