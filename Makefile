@@ -26,7 +26,7 @@
 
 SHELL = bash
 _VERSION ?= 0.0.0.0.1.1.1
-_PROJECT=dogeos
+_PROJECT=crash-bash
 _GHPAGES_CUSTOM_DOMAIN ?= true
 _DOMAIN_ROOT ?= humaninstrumentalityproject.org
 _DOMAIN ?= $(_PROJECT).$(_DOMAIN_ROOT)
