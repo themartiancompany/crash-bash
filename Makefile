@@ -50,9 +50,10 @@ EXAMPLES_FILES=\
   $(wildcard \
       examples/*)
 
-DOC_FILES=\
+RST_FILES=\
   $(wildcard \
-      *.rst) \
+      *.rst)
+MD_FILES=\
   $(wildcard \
       *.md)
 
@@ -173,7 +174,8 @@ html:
 	cp \
 	  -r \
 	  "COPYING" \
-	  $(DOC_FILES) \
+	  $(MD_FILES) \
+	  $(RST_FILES) \
 	  *".html" \
 	  *".tags" \
 	  "$(BUILD_HTML_DIR)"; \
@@ -318,7 +320,8 @@ install: $(_INSTALL_TARGETS)
 install-doc:
 
 	$(_INSTALL_FILE) \
-	  $(DOC_FILES) \
+	  $(MD_FILES) \
+	  $(RST_FILES) \
 	  -t \
 	  $(DOC_DIR)
 
