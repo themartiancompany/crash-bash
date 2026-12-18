@@ -173,8 +173,7 @@ html:
 	cp \
 	  -r \
 	  "COPYING" \
-	  $(MD_FILES) \
-	  $(RST_FILES) \
+	  $(DOC_FILES) \
 	  *".html" \
 	  *".tags" \
 	  "$(BUILD_HTML_DIR)"; \
